@@ -1,0 +1,25 @@
+name: Report a comparison problem
+description: Share a minimal example of an incorrect or unclear comparison.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use tiny synthetic tables. Report security issues [privately](https://github.com/vxxqv/table-contract-check/security/advisories/new).
+  - type: input
+    id: version
+    attributes:
+      label: Tool version, Python version and operating system
+    validations:
+      required: true
+  - type: textarea
+    id: inputs
+    attributes:
+      label: Minimal contract, two CSVs and command
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected result and actual result
+    validations:
+      required: true
