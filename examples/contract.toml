@@ -1,0 +1,6 @@
+keys = ["scenario", "replicate"]
+ignore = ["run_id"]
+
+[numeric.estimate]
+atol = 0.001
+rtol = 0.01

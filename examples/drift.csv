@@ -1,0 +1,4 @@
+scenario,replicate,estimate,group,run_id
+reference,1,0.500,A,rerun-043
+reference,2,0.450,A,rerun-043
+alternate,1,1.120,B,rerun-043

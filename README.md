@@ -1,0 +1,51 @@
+# Table Contract Check
+
+[![CI](https://github.com/vxxqv/table-contract-check/actions/workflows/ci.yml/badge.svg)](https://github.com/vxxqv/table-contract-check/actions/workflows/ci.yml)
+
+Check whether a rerun changed the results in a CSV. Pick the columns that identify a row and record the differences you will accept in a TOML file. The checker works with exports from Python, R, Julia, or a spreadsheet and requires only Python 3.11 or newer at runtime.
+
+## Quick start
+
+```bash
+git clone https://github.com/vxxqv/table-contract-check.git
+cd table-contract-check
+python -m pip install .
+table-contract-check examples/contract.toml examples/baseline.csv examples/rerun.csv
+```
+
+```text
+PASS | 3 matched rows | 0 differences
+```
+
+The example contract uses `scenario` and `replicate` as a composite key, ignores per-run identifiers, and checks `estimate` against the numerical tolerance.
+
+```toml
+keys = ["scenario", "replicate"]
+ignore = ["run_id"]
+
+[numeric.estimate]
+atol = 0.001
+rtol = 0.01
+```
+
+Swap `examples/rerun.csv` for `examples/drift.csv` to see which row and value failed. Use `--format json` for a machine-readable report or `--limit` to control how many differences it includes.
+
+## What it checks
+
+- **Row identity.** Row and column order may change. Missing rows, extra rows and duplicate keys are reported.
+- **Schema.** Missing or extra columns are differences. A malformed CSV or an absent key column is an input error.
+- **Values.** Unlisted columns compare as exact text. Numeric columns pass when `abs(candidate - baseline) <= atol + rtol * abs(baseline)`. The calculation uses 50 significant decimal digits. Non-finite or blank numeric values in matched rows are input errors.
+
+Table Contract Check reads both UTF-8 CSV files into memory. It works offline and never overwrites either file. See the [CI guide](docs/ci.md) for how to check a regenerated table before publishing it.
+
+| Exit code | Meaning |
+| --- | --- |
+| `0` | All checks passed |
+| `1` | Differences found |
+| `2` | Invalid contract or input file |
+
+## Contribute
+
+Report reproducible cases with a tiny example. See the [contribution guide](CONTRIBUTING.md) and the [MIT license](LICENSE).
+
+For a versioned wheel, see the [latest GitHub release](https://github.com/vxxqv/table-contract-check/releases/latest).
