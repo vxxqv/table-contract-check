@@ -1,0 +1,14 @@
+# Check a regenerated result table in CI
+
+Commit a known baseline and a small TOML contract. Run your analysis into a separate directory, then compare the new table with the baseline. Keep the contract near the test inputs so reviewers can see the row keys and tolerances in a pull request.
+
+```yaml
+- name: Install the comparison tool
+  run: python -m pip install 'git+https://github.com/vxxqv/table-contract-check.git@v0.1.0'
+- name: Compare the results
+  run: table-contract-check checks/results.toml checks/baseline.csv run/results.csv
+```
+
+Use absolute tolerance for differences near zero and relative tolerance for error proportional to the baseline. Set a tolerance from known numerical variation or the precision needed to support the result. Keep timestamp and run ID values in the input table under `ignore` when they should not affect the comparison. A skipped column must still be present in each CSV.
+
+`--format json` includes the overall status, the total difference count, and representative differences. `--limit 0` returns counts only. A malformed file exits with `2` and writes its diagnostic to standard error.
