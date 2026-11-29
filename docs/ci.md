@@ -13,4 +13,6 @@ Use [`--init`](../README.md#generate-a-starter-contract) locally to prepare the 
 
 Use absolute tolerance for differences near zero and relative tolerance for error proportional to the baseline. Set a tolerance from known numerical variation or the precision needed to support the result. Keep timestamp and run ID values in the input table under `ignore` when they should not affect the comparison. A skipped column must still be present in each CSV.
 
+For a workflow that must produce shared result rows, set an explicit threshold using [`min_matched_rows`](../README.md#require-matched-rows) in a build that supports it. Place the option at the top level of the TOML contract. A failed minimum is a comparison difference, and the report keeps both the observed and required counts.
+
 `--format json` includes the overall status, the total difference count, and representative differences. `--limit 0` returns counts only. A malformed file exits with `2` and writes its diagnostic to standard error.

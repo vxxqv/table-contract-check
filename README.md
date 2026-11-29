@@ -56,6 +56,19 @@ table-contract-check generated-contract.toml examples/baseline.csv examples/reru
 
 Omit `--output` to print the TOML to standard output. With `--output PATH`, the checker creates a new file and returns an error if the path already exists.
 
+## Require matched rows
+
+Use a build from this checkout to set `min_matched_rows` in the contract. For example, a workflow that must always export at least one comparable result can use this contract.
+
+```toml
+keys = ["scenario", "replicate"]
+min_matched_rows = 1
+```
+
+The minimum counts distinct composite keys present in both files. With this contract, two header-only exports exit `1` and report `insufficient_matched_rows`. Missing and unexpected rows still count as separate differences. Omit the option or set it to `0` when an empty result can be valid.
+
+Text and JSON show the configured minimum whenever it is positive. The JSON includes both `matched_rows` and `min_matched_rows` with `--limit 0`, so an automated check can explain a failed minimum without including row details.
+
 ## Tab-separated tables
 
 Set `delimiter = "\t"` at the top level of the TOML contract, before any `[numeric.*]` blocks. This setting applies to both input files. Omitting it keeps the comma default. The contract accepts `","` or `"\t"`, and an unsupported value such as `"tab"` produces an input error with exit code `2`.
