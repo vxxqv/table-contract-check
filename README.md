@@ -10,7 +10,7 @@ Check whether a rerun changed the results in a CSV or TSV. Pick the columns that
 conda install -c conda-forge table-contract-check
 ```
 
-Check the available version on [conda-forge](https://anaconda.org/conda-forge/table-contract-check). To use the contract generator introduced in v0.3.0, install the wheel from the [GitHub release](https://github.com/vxxqv/table-contract-check/releases/tag/v0.3.0) or use the source installation below.
+The contract generator is available in v0.3.0 and later. The package is available through conda-forge and as a Python wheel. [Conda-forge package](https://anaconda.org/conda-forge/table-contract-check) · [GitHub release](https://github.com/vxxqv/table-contract-check/releases/tag/v0.3.0)
 
 ## Quick start
 
