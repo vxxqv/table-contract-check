@@ -24,3 +24,4 @@ jobs:
       - run: python -m pip install .
       - run: python -m unittest discover -s tests -v
       - run: table-contract-check examples/contract.toml examples/baseline.csv examples/rerun.csv
+      - run: table-contract-check examples/tsv-contract.toml examples/baseline.tsv examples/rerun.tsv

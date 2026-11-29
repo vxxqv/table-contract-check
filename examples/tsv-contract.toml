@@ -1,0 +1,5 @@
+keys = ["id"]
+delimiter = "\t"
+
+[numeric.estimate]
+atol = 0.003

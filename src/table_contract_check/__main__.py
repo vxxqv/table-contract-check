@@ -11,10 +11,10 @@ from . import InputError, compare_files, load_contract
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Compare keyed CSV result tables using a TOML contract.")
-    parser.add_argument("contract", help="TOML file defining key columns and numeric tolerances")
-    parser.add_argument("baseline", help="reference CSV")
-    parser.add_argument("candidate", help="CSV to check")
+    parser = argparse.ArgumentParser(description="Compare keyed CSV or TSV result tables using a TOML contract.")
+    parser.add_argument("contract", help="TOML file defining key columns, delimiter and numeric tolerances")
+    parser.add_argument("baseline", help="reference result table")
+    parser.add_argument("candidate", help="result table to check")
     parser.add_argument("--format", choices=("text", "json"), default="text")
     parser.add_argument("--limit", type=int, default=20, help="maximum detail rows in the report")
     args = parser.parse_args(argv)
