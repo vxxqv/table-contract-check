@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable, Iterator
 import csv
 from dataclasses import dataclass, field
 from decimal import Decimal, DecimalException, localcontext
@@ -71,6 +72,13 @@ def _nonnegative(value, name: str) -> Decimal:
     return value
 
 
+def _validate_role_conflicts(keys: Iterable[str], ignore: Iterable[str], numeric: Iterable[str]) -> None:
+    key_names, ignored = set(keys), set(ignore)
+    conflict = (key_names & ignored) | (set(numeric) & (key_names | ignored))
+    if conflict:
+        raise InputError(f"column(s) assigned conflicting roles: {', '.join(sorted(conflict))}")
+
+
 def load_contract(path: str | Path) -> Contract:
     """Read a TOML contract and reject undeclared options or conflicting rules."""
     with Path(path).open("rb") as source:
@@ -93,18 +101,21 @@ def load_contract(path: str | Path) -> Contract:
         rules[name] = Tolerance(_nonnegative(values.get("atol", 0), f"{name}.atol"),
                                 _nonnegative(values.get("rtol", 0), f"{name}.rtol"))
 
-    conflict = (set(keys) & set(ignore)) | (rules.keys() & (set(keys) | set(ignore)))
-    if conflict:
-        raise InputError(f"column(s) assigned conflicting roles: {', '.join(sorted(conflict))}")
+    _validate_role_conflicts(keys, ignore, rules)
     return Contract(keys, ignore, rules, delimiter=data.get("delimiter", ","))
+
+
+def _read_header(reader: Iterator[list[str]], path: Path) -> list[str]:
+    header = next(reader, [])
+    if not header or "" in header or len(header) != len(set(header)):
+        raise InputError(f"{path}: the table must have distinct, non-empty column names")
+    return header
 
 
 def _read_table(path: Path, keys: tuple[str, ...], delimiter: str):
     with path.open(encoding="utf-8-sig", newline="") as source:
         reader = csv.reader(source, delimiter=delimiter, strict=True)
-        header = next(reader, [])
-        if not header or "" in header or len(header) != len(set(header)):
-            raise InputError(f"{path}: the table must have distinct, non-empty column names")
+        header = _read_header(reader, path)
         missing = set(keys) - set(header)
         if missing:
             raise InputError(f"{path}: missing key column(s) {', '.join(sorted(missing))}")
