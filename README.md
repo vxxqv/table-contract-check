@@ -10,7 +10,7 @@ Check whether a rerun changed the results in a CSV or TSV. Pick the columns that
 conda install -c conda-forge table-contract-check
 ```
 
-The contract generator is available in v0.3.0 and later. The package is available through conda-forge and as a Python wheel. [Conda-forge package](https://anaconda.org/conda-forge/table-contract-check) · [GitHub release](https://github.com/vxxqv/table-contract-check/releases/tag/v0.3.0)
+The contract generator is available in v0.3.0 and later. For the minimum-row check, use the v0.4.0 wheel or a conda-forge build of that version when available. [Conda-forge package](https://anaconda.org/conda-forge/table-contract-check) · [GitHub releases](https://github.com/vxxqv/table-contract-check/releases)
 
 ## Quick start
 
@@ -58,7 +58,7 @@ Omit `--output` to print the TOML to standard output. With `--output PATH`, the 
 
 ## Require matched rows
 
-Use a build from this checkout to set `min_matched_rows` in the contract. For example, a workflow that must always export at least one comparable result can use this contract.
+With v0.4.0 or later, set `min_matched_rows` to the number of keys you expect both tables to share. For example, a workflow that must always export at least one comparable result can use this contract.
 
 ```toml
 keys = ["scenario", "replicate"]

@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, please cite the version you ran."
 title: Table Contract Check
 type: software
-version: 0.3.0
+version: 0.4.0
 authors:
   - family-names: Patni
     given-names: Vivaan
