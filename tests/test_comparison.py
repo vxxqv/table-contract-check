@@ -63,6 +63,28 @@ class ComparisonTest(unittest.TestCase):
         contract = load_contract(self.write("contract.toml", 'keys = ["id"]\n'))
         self.assertTrue(compare_files(path, self.write("plain.csv", text), contract).passed)
 
+    def test_tsv_keys_quoted_tabs_and_numeric_tolerance(self):
+        policy = self.write("contract.toml", 'keys = ["id"]\ndelimiter = "\\t"\n[numeric.score]\natol = 0.003\n')
+        contract = load_contract(policy)
+        label = '"group A\tday 1, ""morning"""'
+        baseline = self.write("left.tsv", f"id\tnote\tscore\na\t{label}\t0.200\nb\tcontrol\t0.1\n")
+        candidate = self.write("right.tsv", f"score\tid\tnote\n0.1\tb\tcontrol\n0.203\ta\t{label}\n")
+        report = compare_files(baseline, candidate, contract)
+        self.assertTrue(report.passed)
+        self.assertEqual(report.matched_rows, 2)
+
+        candidate = self.write("right.tsv", f"score\tid\tnote\n0.1\tb\tcontrol\n0.203001\ta\t{label}\n")
+        report = compare_files(baseline, candidate, contract)
+        self.assertEqual(report.difference_count, 1)
+        self.assertEqual(report.differences[0].key, ("a",))
+        self.assertEqual(report.differences[0].column, "score")
+        self.assertEqual(report.differences[0].kind, "numeric")
+
+    def test_invalid_delimiter_settings_are_rejected(self):
+        for setting in ('"tab"', '";"', '""', '"\\n"', "true"):
+            with self.subTest(setting=setting), self.assertRaisesRegex(InputError, "delimiter must be"):
+                load_contract(self.write("contract.toml", f'keys = ["id"]\ndelimiter = {setting}\n'))
+
     def test_invalid_numeric_inputs_are_diagnosed(self):
         for value in ("nan", "Infinity", "", "text"):
             with self.subTest(value=value), self.assertRaisesRegex(InputError, "finite number"):

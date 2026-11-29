@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/vxxqv/table-contract-check/actions/workflows/ci.yml/badge.svg)](https://github.com/vxxqv/table-contract-check/actions/workflows/ci.yml)
 
-Check whether a rerun changed the results in a CSV. Pick the columns that identify a row and record the differences you will accept in a TOML file. The checker works with exports from Python, R, Julia, or a spreadsheet and requires only Python 3.11 or newer at runtime.
+Check whether a rerun changed the results in a CSV or TSV. Pick the columns that identify a row and record the differences you will accept in a TOML file. The checker works with exports from Python, R, Julia, or a spreadsheet and requires only Python 3.11 or newer at runtime.
 
 ## Quick start
 
@@ -30,13 +30,23 @@ rtol = 0.01
 
 Swap `examples/rerun.csv` for `examples/drift.csv` to see which row and value failed. Use `--format json` for a machine-readable report or `--limit` to control how many differences it includes.
 
+## Tab-separated tables
+
+Set `delimiter = "\t"` at the top level of the TOML contract, before any `[numeric.*]` blocks. This setting applies to both input files. Omitting it keeps the comma default. The contract accepts `","` or `"\t"`, and an unsupported value such as `"tab"` produces an input error with exit code `2`.
+
+```bash
+table-contract-check examples/tsv-contract.toml examples/baseline.tsv examples/rerun.tsv
+```
+
+This example matches two rows by `id` even though the row order changed. The `note` column includes a quoted tab, and one estimate changes by exactly the accepted tolerance.
+
 ## What it checks
 
 - **Row identity.** Row and column order may change. Missing rows, extra rows and duplicate keys are reported.
-- **Schema.** Missing or extra columns are differences. A malformed CSV or an absent key column is an input error.
+- **Schema.** Missing or extra columns are differences. A malformed table or an absent key column is an input error.
 - **Values.** Unlisted columns compare as exact text. Numeric columns pass when `abs(candidate - baseline) <= atol + rtol * abs(baseline)`. The calculation uses 50 significant decimal digits. Non-finite or blank numeric values in matched rows are input errors.
 
-Table Contract Check reads both UTF-8 CSV files into memory. It works offline and never overwrites either file. See the [CI guide](docs/ci.md) for how to check a regenerated table before publishing it.
+Table Contract Check reads both UTF-8 input files into memory and works offline. See the [CI guide](docs/ci.md) for how to check a regenerated table before publishing it.
 
 | Exit code | Meaning |
 | --- | --- |

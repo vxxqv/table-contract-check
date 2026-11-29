@@ -10,7 +10,7 @@ import tomllib
 
 
 class InputError(ValueError):
-    """A contract or CSV was incomplete, malformed, or ambiguous."""
+    """A contract or result table was incomplete, malformed, or ambiguous."""
 
 
 @dataclass(frozen=True)
@@ -24,6 +24,11 @@ class Contract:
     keys: tuple[str, ...]
     ignore: tuple[str, ...] = ()
     numeric: dict[str, Tolerance] = field(default_factory=dict)
+    delimiter: str = ","
+
+    def __post_init__(self) -> None:
+        if self.delimiter not in (",", "\t"):
+            raise InputError(r'delimiter must be "," for CSV or "\t" for TSV')
 
 
 @dataclass(frozen=True)
@@ -71,7 +76,7 @@ def load_contract(path: str | Path) -> Contract:
     with Path(path).open("rb") as source:
         data = tomllib.load(source, parse_float=Decimal)
 
-    extra = data.keys() - {"keys", "ignore", "numeric"}
+    extra = data.keys() - {"keys", "ignore", "numeric", "delimiter"}
     if extra:
         raise InputError(f"unknown contract option(s): {', '.join(sorted(extra))}")
     keys = _names(data.get("keys", []), "keys")
@@ -91,15 +96,15 @@ def load_contract(path: str | Path) -> Contract:
     conflict = (set(keys) & set(ignore)) | (rules.keys() & (set(keys) | set(ignore)))
     if conflict:
         raise InputError(f"column(s) assigned conflicting roles: {', '.join(sorted(conflict))}")
-    return Contract(keys, ignore, rules)
+    return Contract(keys, ignore, rules, delimiter=data.get("delimiter", ","))
 
 
-def _read_table(path: Path, keys: tuple[str, ...]):
+def _read_table(path: Path, keys: tuple[str, ...], delimiter: str):
     with path.open(encoding="utf-8-sig", newline="") as source:
-        reader = csv.reader(source, strict=True)
+        reader = csv.reader(source, delimiter=delimiter, strict=True)
         header = next(reader, [])
         if not header or "" in header or len(header) != len(set(header)):
-            raise InputError(f"{path}: the CSV must have distinct, non-empty column names")
+            raise InputError(f"{path}: the table must have distinct, non-empty column names")
         missing = set(keys) - set(header)
         if missing:
             raise InputError(f"{path}: missing key column(s) {', '.join(sorted(missing))}")
@@ -133,8 +138,8 @@ def compare_files(baseline: str | Path, candidate: str | Path, contract: Contrac
     """Check schema, row identity and values. Keep at most `limit` differences in the report."""
     if limit < 0:
         raise InputError("limit must be nonnegative")
-    left_header, left = _read_table(Path(baseline), contract.keys)
-    right_header, right = _read_table(Path(candidate), contract.keys)
+    left_header, left = _read_table(Path(baseline), contract.keys, contract.delimiter)
+    right_header, right = _read_table(Path(candidate), contract.keys, contract.delimiter)
     unknown = (set(contract.ignore) | set(contract.numeric)) - set(left_header)
     if unknown:
         raise InputError(f"column(s) absent from baseline: {', '.join(sorted(unknown))}")
