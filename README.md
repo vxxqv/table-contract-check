@@ -7,10 +7,13 @@ Check whether a rerun changed the results in a CSV or TSV. Pick the columns that
 ## Install
 
 ```bash
-conda install -c conda-forge table-contract-check
+conda create --name table-check --override-channels -c conda-forge/label/main table-contract-check=0.4.0
+conda activate table-check
 ```
 
-The contract generator is available in v0.3.0 and later. For the minimum-row check, use the v0.4.0 wheel or a conda-forge build of that version when available. [Conda-forge package](https://anaconda.org/conda-forge/table-contract-check) · [GitHub releases](https://github.com/vxxqv/table-contract-check/releases)
+The conda-forge 0.4.0 build includes the contract generator and the minimum matched-row check. The [0.4.0 wheel](https://github.com/vxxqv/table-contract-check/releases/tag/v0.4.0) includes the same features. [Conda-forge package files](https://anaconda.org/conda-forge/table-contract-check/files)
+
+The pinned command queries the explicit `main` route. Package listings and the index used to resolve an installation can update at different times. [Recorded Conda index comparison](https://github.com/vxxqv/conda-publish-trace/blob/main/docs/table-contract-check-case.md#a-later-check-of-two-saved-indexes)
 
 ## Quick start
 
