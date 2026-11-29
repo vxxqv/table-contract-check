@@ -2,9 +2,11 @@
 
 Commit a known baseline and a small TOML contract. Run your analysis into a separate directory, then compare the new table with the baseline. Keep the contract near the test inputs so reviewers can see the row keys and tolerances in a pull request.
 
+Use [`--init`](../README.md#generate-a-starter-contract) locally to prepare the contract, then review the generated keys and tolerances before committing it. Pin a version in CI so the comparison uses the same checker on each run. [Table Contract Check v0.3.0](https://github.com/vxxqv/table-contract-check/releases/tag/v0.3.0)
+
 ```yaml
 - name: Install the comparison tool
-  run: python -m pip install 'git+https://github.com/vxxqv/table-contract-check.git@v0.1.0'
+  run: python -m pip install 'git+https://github.com/vxxqv/table-contract-check.git@v0.3.0'
 - name: Compare the results
   run: table-contract-check checks/results.toml checks/baseline.csv run/results.csv
 ```

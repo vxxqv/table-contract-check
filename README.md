@@ -4,6 +4,14 @@
 
 Check whether a rerun changed the results in a CSV or TSV. Pick the columns that identify a row and record the differences you will accept in a TOML file. The checker works with exports from Python, R, Julia, or a spreadsheet and requires only Python 3.11 or newer at runtime.
 
+## Install
+
+```bash
+conda install -c conda-forge table-contract-check
+```
+
+Check the available version on [conda-forge](https://anaconda.org/conda-forge/table-contract-check). To use the contract generator introduced in v0.3.0, install the wheel from the [GitHub release](https://github.com/vxxqv/table-contract-check/releases/tag/v0.3.0) or use the source installation below.
+
 ## Quick start
 
 ```bash
@@ -29,6 +37,24 @@ rtol = 0.01
 ```
 
 Swap `examples/rerun.csv` for `examples/drift.csv` to see which row and value failed. Use `--format json` for a machine-readable report or `--limit` to control how many differences it includes.
+
+## Generate a starter contract
+
+Run `--init` on a baseline table and name at least one key column. This example starts a contract for the same files used above.
+
+```bash
+table-contract-check --init examples/baseline.csv --key scenario --key replicate --numeric estimate --ignore run_id --output generated-contract.toml
+```
+
+Repeat `--key`, `--numeric`, or `--ignore` to select more columns for that role. `--delimiter` accepts `comma` (the default) or `tab`. The initializer reads and validates the header. Table rows are checked when you run a comparison.
+
+Each numeric rule starts with `atol = 0` and `rtol = 0`, which require exact decimal equality. For the demo, edit `generated-contract.toml` to use the two tolerances shown in the quick start, then run the comparison.
+
+```bash
+table-contract-check generated-contract.toml examples/baseline.csv examples/rerun.csv
+```
+
+Omit `--output` to print the TOML to standard output. With `--output PATH`, the checker creates a new file and returns an error if the path already exists.
 
 ## Tab-separated tables
 
