@@ -10,7 +10,7 @@ Check whether a rerun changed the results in a CSV or TSV. Pick the columns that
 conda install -c conda-forge table-contract-check
 ```
 
-The contract generator is available in v0.3.0 and later. The package is available through conda-forge and as a Python wheel. [Conda-forge package](https://anaconda.org/conda-forge/table-contract-check) · [GitHub release](https://github.com/vxxqv/table-contract-check/releases/tag/v0.3.0)
+The contract generator is available in v0.3.0 and later. For the minimum-row check, use the v0.4.0 wheel or a conda-forge build of that version when available. [Conda-forge package](https://anaconda.org/conda-forge/table-contract-check) · [GitHub releases](https://github.com/vxxqv/table-contract-check/releases)
 
 ## Quick start
 
@@ -55,6 +55,19 @@ table-contract-check generated-contract.toml examples/baseline.csv examples/reru
 ```
 
 Omit `--output` to print the TOML to standard output. With `--output PATH`, the checker creates a new file and returns an error if the path already exists.
+
+## Require matched rows
+
+With v0.4.0 or later, set `min_matched_rows` to the number of keys you expect both tables to share. For example, a workflow that must always export at least one comparable result can use this contract.
+
+```toml
+keys = ["scenario", "replicate"]
+min_matched_rows = 1
+```
+
+The minimum counts distinct composite keys present in both files. With this contract, two header-only exports exit `1` and report `insufficient_matched_rows`. Missing and unexpected rows still count as separate differences. Omit the option or set it to `0` when an empty result can be valid.
+
+Text and JSON show the configured minimum whenever it is positive. The JSON includes both `matched_rows` and `min_matched_rows` with `--limit 0`, so an automated check can explain a failed minimum without including row details.
 
 ## Tab-separated tables
 
