@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Generate a starter TOML contract with `--init` and explicitly selected key, numeric, and ignored columns.
+- Validate CSV and TSV headers during setup. Generated numeric rules start with zero absolute and relative tolerance.
+- Print the contract or create a new UTF-8 file with `--output`.
+
 ## 0.2.1
 
 - Compare zero-tolerance numeric cells exactly, including finite decimals outside the arithmetic context's exponent range.

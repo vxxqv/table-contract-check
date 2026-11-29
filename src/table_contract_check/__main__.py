@@ -4,14 +4,60 @@ import argparse
 import csv
 from dataclasses import asdict
 import json
+from pathlib import Path
 import sys
 import tomllib
 
 from . import InputError, compare_files, load_contract
+from ._init_contract import generate_contract
+
+
+def _init_main(argv: list[str], prog: str) -> int:
+    parser = argparse.ArgumentParser(
+        prog=f"{prog} --init",
+        description="Generate a TOML contract from a baseline header and explicit column roles.",
+        allow_abbrev=False,
+    )
+    parser.add_argument("baseline", type=Path, help="reference result table")
+    parser.add_argument("--key", action="append", required=True, metavar="COLUMN", help="key column (repeatable)")
+    parser.add_argument("--numeric", action="append", default=[], metavar="COLUMN",
+                        help="numeric column with zero tolerances (repeatable)")
+    parser.add_argument("--ignore", action="append", default=[], metavar="COLUMN",
+                        help="column to ignore when comparing values (repeatable)")
+    parser.add_argument("--delimiter", choices=("comma", "tab"), default="comma")
+    parser.add_argument("--output", type=Path, metavar="PATH",
+                        help="create a new file instead of writing to standard output")
+    args = parser.parse_args(argv)
+
+    try:
+        contract = generate_contract(
+            args.baseline, "\t" if args.delimiter == "tab" else ",",
+            key_columns=args.key, numeric_columns=args.numeric, ignored_columns=args.ignore,
+        )
+        data = contract.encode("utf-8")
+        if args.output is not None:
+            with args.output.open("xb") as destination:
+                destination.write(data)
+        elif hasattr(sys.stdout, "buffer"):
+            sys.stdout.buffer.write(data)
+            sys.stdout.buffer.flush()
+        else:
+            sys.stdout.write(contract)
+    except (InputError, OSError, UnicodeError, csv.Error) as error:
+        print(f"Input error: {error}", file=sys.stderr)
+        return 2
+    return 0
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Compare keyed CSV or TSV result tables using a TOML contract.")
+    argv = sys.argv[1:] if argv is None else argv
+    parser = argparse.ArgumentParser(
+        description="Compare keyed CSV or TSV result tables using a TOML contract.",
+        epilog="Generate a contract with --init BASELINE --key COLUMN. Run --init --help for details.",
+    )
+    if argv and argv[0] == "--init":
+        return _init_main(argv[1:], parser.prog)
+
     parser.add_argument("contract", help="TOML file defining key columns, delimiter and numeric tolerances")
     parser.add_argument("baseline", help="reference result table")
     parser.add_argument("candidate", help="result table to check")
