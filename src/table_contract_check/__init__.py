@@ -174,6 +174,10 @@ def compare_files(baseline: str | Path, candidate: str | Path, contract: Contrac
                 continue
             x, y = _numeric(a, name, key, "baseline"), _numeric(b, name, key, "candidate")
             tolerance = contract.numeric[name]
+            if not tolerance.absolute and not tolerance.relative:
+                if x != y:
+                    record(Difference("numeric", key, name, a, b, "0"))
+                continue
             with localcontext() as context:
                 context.prec = 50
                 try:

@@ -44,7 +44,7 @@ This example matches two rows by `id` even though the row order changed. The `no
 
 - **Row identity.** Row and column order may change. Missing rows, extra rows and duplicate keys are reported.
 - **Schema.** Missing or extra columns are differences. A malformed table or an absent key column is an input error.
-- **Values.** Unlisted columns compare as exact text. Numeric columns pass when `abs(candidate - baseline) <= atol + rtol * abs(baseline)`. The calculation uses 50 significant decimal digits. Non-finite or blank numeric values in matched rows are input errors.
+- **Values.** Unlisted columns compare as exact text. When both tolerances are zero, numeric columns compare by exact decimal value, so `1.0` and `1` match. With a nonzero tolerance, numeric columns pass when `abs(candidate - baseline) <= atol + rtol * abs(baseline)`. The calculation uses 50 significant decimal digits. Non-finite or blank numeric values in matched rows are input errors.
 
 Table Contract Check reads both UTF-8 input files into memory and works offline. See the [CI guide](docs/ci.md) for how to check a regenerated table before publishing it.
 

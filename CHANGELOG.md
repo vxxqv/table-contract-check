@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Compare zero-tolerance numeric cells exactly, including finite decimals outside the arithmetic context's exponent range.
+
 ## 0.2.0
 
 - Set the table delimiter in the TOML contract to compare tab-separated files. The default delimiter is a comma.

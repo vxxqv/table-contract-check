@@ -39,6 +39,19 @@ class ComparisonTest(unittest.TestCase):
         self.assertEqual(Decimal(failed.differences[0].allowed_delta), Decimal("0.003"))
         self.assertFalse(failed.passed)
 
+    def test_zero_tolerance_compares_numbers_without_rounding(self):
+        contract = 'keys = ["id"]\n[numeric.score]\n'
+        for baseline, candidate, matches in (
+            ("0", "-0.000", True),
+            ("1e1000000", "10e999999", True),
+            ("0", "1e-1000100", False),
+        ):
+            with self.subTest(baseline=baseline, candidate=candidate):
+                report = self.compare(f"id,score\na,{baseline}\n", f"id,score\na,{candidate}\n", contract)
+                self.assertEqual(report.passed, matches)
+                if not matches:
+                    self.assertEqual(report.differences[0].allowed_delta, "0")
+
     def test_duplicate_keys_rejected_and_composite_keys_allowed(self):
         csv = "id,rep,score\na,1,1.0\na,2,2.0\n"
         with self.assertRaisesRegex(InputError, "duplicate key"):
