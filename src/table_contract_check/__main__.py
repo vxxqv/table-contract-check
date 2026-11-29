@@ -71,10 +71,16 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     if args.format == "json":
-        print(json.dumps({"passed": result.passed, **asdict(result)}, indent=2))
+        report = {"passed": result.passed, **asdict(result)}
+        if not result.min_matched_rows:
+            del report["min_matched_rows"]
+        print(json.dumps(report, indent=2))
     else:
         state = "PASS" if result.passed else "FAIL"
-        print(f"{state} | {result.matched_rows} matched rows | {result.difference_count} differences")
+        matched = f"{result.matched_rows} matched rows"
+        if result.min_matched_rows:
+            matched += f" (minimum {result.min_matched_rows})"
+        print(f"{state} | {matched} | {result.difference_count} differences")
         for change in result.differences:
             where = f" {change.key!r}" if change.key else ""
             if change.column:

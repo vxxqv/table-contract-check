@@ -26,10 +26,13 @@ class Contract:
     ignore: tuple[str, ...] = ()
     numeric: dict[str, Tolerance] = field(default_factory=dict)
     delimiter: str = ","
+    min_matched_rows: int = 0
 
     def __post_init__(self) -> None:
         if self.delimiter not in (",", "\t"):
             raise InputError(r'delimiter must be "," for CSV or "\t" for TSV')
+        if type(self.min_matched_rows) is not int or self.min_matched_rows < 0:
+            raise InputError("min_matched_rows must be a nonnegative integer")
 
 
 @dataclass(frozen=True)
@@ -49,6 +52,7 @@ class Report:
     matched_rows: int
     difference_count: int
     differences: tuple[Difference, ...]
+    min_matched_rows: int = 0
 
     @property
     def passed(self) -> bool:
@@ -84,7 +88,7 @@ def load_contract(path: str | Path) -> Contract:
     with Path(path).open("rb") as source:
         data = tomllib.load(source, parse_float=Decimal)
 
-    extra = data.keys() - {"keys", "ignore", "numeric", "delimiter"}
+    extra = data.keys() - {"keys", "ignore", "numeric", "delimiter", "min_matched_rows"}
     if extra:
         raise InputError(f"unknown contract option(s): {', '.join(sorted(extra))}")
     keys = _names(data.get("keys", []), "keys")
@@ -102,7 +106,10 @@ def load_contract(path: str | Path) -> Contract:
                                 _nonnegative(values.get("rtol", 0), f"{name}.rtol"))
 
     _validate_role_conflicts(keys, ignore, rules)
-    return Contract(keys, ignore, rules, delimiter=data.get("delimiter", ","))
+    return Contract(
+        keys, ignore, rules, delimiter=data.get("delimiter", ","),
+        min_matched_rows=data.get("min_matched_rows", 0),
+    )
 
 
 def _read_header(reader: Iterator[list[str]], path: Path) -> list[str]:
@@ -164,6 +171,9 @@ def compare_files(baseline: str | Path, candidate: str | Path, contract: Contrac
         if len(details) < limit:
             details.append(difference)
 
+    keys = left.keys() & right.keys()
+    if len(keys) < contract.min_matched_rows:
+        record(Difference("insufficient_matched_rows"))
     for name in sorted(set(left_header) - set(right_header)):
         record(Difference("missing_column", column=name))
     for name in sorted(set(right_header) - set(left_header)):
@@ -173,7 +183,6 @@ def compare_files(baseline: str | Path, candidate: str | Path, contract: Contrac
     for key in sorted(right.keys() - left.keys()):
         record(Difference("unexpected_row", key=key))
 
-    keys = left.keys() & right.keys()
     common = set(left_header) & set(right_header)
     columns = [name for name in left_header if name in common and name not in contract.keys and name not in contract.ignore]
     for key in sorted(keys):
@@ -198,4 +207,4 @@ def compare_files(baseline: str | Path, candidate: str | Path, contract: Contrac
                 except DecimalException as error:
                     raise InputError(f"numeric comparison exceeded the decimal range for {key!r}, {name!r}") from error
 
-    return Report(len(left), len(right), len(keys), difference_count, tuple(details))
+    return Report(len(left), len(right), len(keys), difference_count, tuple(details), contract.min_matched_rows)
