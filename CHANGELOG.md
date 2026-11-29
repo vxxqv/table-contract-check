@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.0
+
+- Set the table delimiter in the TOML contract to compare tab-separated files. The default delimiter is a comma.
+- Add a worked TSV example with a quoted tab, reordered rows, and an estimate at the tolerance boundary.
+- Report unsupported delimiter settings as input errors.
+
 ## 0.1.0
 
 - Compare UTF-8 result tables by one or more identifying columns.

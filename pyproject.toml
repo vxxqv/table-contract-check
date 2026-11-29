@@ -4,13 +4,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "table-contract-check"
-version = "0.1.0"
-description = "Review and test scientific result tables with keyed CSV comparisons and numerical tolerances"
+version = "0.2.0"
+description = "Compare keyed CSV or TSV result tables with numerical tolerances"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
 authors = [{name = "Vivaan Patni"}]
-keywords = ["csv", "scientific-computing", "reproducibility", "testing", "data-validation"]
+keywords = ["csv", "tsv", "scientific-computing", "reproducibility", "testing", "data-validation"]
 
 [project.scripts]
 table-contract-check = "table_contract_check.__main__:main"
