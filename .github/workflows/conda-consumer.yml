@@ -1,0 +1,35 @@
+name: Check the published Conda package
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  consumer:
+    name: Conda install and CLI on ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash -el {0}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: conda-incubator/setup-miniconda@be893c923ea9cf1cf7cd510fbdde27c7e18cbdcb # v4.1.0
+        with:
+          miniforge-version: '26.9.4-2'
+          activate-environment: ''
+          auto-activate: false
+      - name: Install 0.4.0 using the documented channel
+        env:
+          CONDA_PKGS_DIRS: ${{ runner.temp }}/table-check-conda-pkgs
+        run: conda create --yes --name table-check --override-channels -c conda-forge/label/main table-contract-check=0.4.0
+      - name: Check installed package identity and replay the examples
+        run: conda run --no-capture-output --name table-check python -I scripts/check_conda_consumer.py
