@@ -18,3 +18,5 @@ For a workflow that must produce shared result rows, set an explicit threshold u
 `--format json` includes the overall status, the total difference count, and representative differences. `--limit 0` returns counts only. A malformed file exits with `2` and writes its diagnostic to standard error.
 
 Run the [Conda consumer workflow](../.github/workflows/conda-consumer.yml) to check the published 0.4.0 package from the explicit `main` label on Linux and Windows.
+
+If Linux receives an HTTP transport error from the main-label index, the workflow checks the archive’s SHA-256 and installs that exact Conda package directly. The run summary records which installation path succeeded.
