@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Replay a passing rerun and a numerical drift using Table Contract Check and its published example tables.">
+  <meta name="theme-color" content="#f5f5ef">
+  <link rel="canonical" href="https://vxxqv.github.io/table-contract-check/">
+  <link rel="stylesheet" href="style.css">
+  <title>Table Contract Check · Quickstart and example reports</title>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap masthead">
+      <a class="brand" href="#content">Table Contract Check</a>
+      <nav aria-label="Quickstart sections">
+        <a href="#demo">Example</a><a href="#install">Install</a><a href="#replay">Run it</a>
+        <a href="https://github.com/vxxqv/table-contract-check">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap" id="content" tabindex="-1">
+    <section class="intro" aria-labelledby="title">
+      <div>
+        <h1 id="title">Compare CSV and TSV reruns</h1>
+        <p class="lede">Match rows by the columns that identify them. Check whether a rerun changed their values beyond the tolerance you set.</p>
+        <div class="actions"><a class="primary" href="#demo">Compare the examples</a><a href="#install">Install v0.4.0</a></div>
+      </div>
+      <aside class="contract" aria-labelledby="contract-title">
+        <div class="file-heading">
+          <h2 id="contract-title">contract.toml</h2>
+          <a href="examples/contract.toml" download aria-label="Download contract.toml">Download</a>
+        </div>
+        <pre><code>keys = ["scenario", "replicate"]
+ignore = ["run_id"]
+
+[numeric.estimate]
+atol = 0.001
+rtol = 0.01</code></pre>
+        <p>The two key columns identify a row. The run ID may change. The estimate has an absolute and a relative tolerance.</p>
+      </aside>
+    </section>
+
+    <section class="section" id="demo" aria-labelledby="demo-title" tabindex="-1">
+      <div class="section-intro">
+        <h2 id="demo-title">Two reruns under one contract</h2>
+        <p>These synthetic tables share three row keys. Follow <code>reference, 2</code> in the original table and both reruns.</p>
+      </div>
+      <div class="examples">
+        <article class="example pass" aria-labelledby="pass-title">
+          <p class="verdict">Pass <span>Exit 0</span></p>
+          <h3 id="pass-title">Rows and columns reordered</h3>
+          <p>The key still matches. The estimate changes by less than the allowed difference.</p>
+          <dl class="values">
+            <div><dt>Baseline</dt><dd>0.410</dd></div>
+            <div><dt>Rerun</dt><dd>0.413</dd></div>
+            <div><dt>Change</dt><dd>0.003</dd></div>
+          </dl>
+          <p class="threshold">Allowed difference <strong>0.00510</strong></p>
+          <p class="receipt">3 matched rows <span aria-hidden="true">·</span> 0 differences</p>
+          <div class="links">
+            <a href="examples/rerun.csv" download>Passing CSV</a>
+            <a href="reports/pass.json" download>Pass JSON</a>
+            <a href="reports/pass.txt" download>Pass text</a>
+          </div>
+        </article>
+        <article class="example drift" aria-labelledby="drift-title">
+          <p class="verdict">Fail <span>Exit 1</span></p>
+          <h3 id="drift-title">An estimate drifted</h3>
+          <p>The key still matches. Its estimate exceeds the tolerance recorded in the contract.</p>
+          <dl class="values">
+            <div><dt>Baseline</dt><dd>0.410</dd></div>
+            <div><dt>Rerun</dt><dd>0.450</dd></div>
+            <div><dt>Change</dt><dd>0.040</dd></div>
+          </dl>
+          <p class="threshold">Allowed difference <strong>0.00510</strong></p>
+          <p class="receipt">3 matched rows <span aria-hidden="true">·</span> 1 difference</p>
+          <div class="links">
+            <a href="examples/drift.csv" download>Drift CSV</a>
+            <a href="reports/drift.json" download>Drift JSON</a>
+            <a href="reports/drift.txt" download>Drift text</a>
+          </div>
+        </article>
+      </div>
+      <p class="section-note">The allowed difference is <code>atol + rtol × |baseline|</code>. The report downloads contain the unedited CLI output from version 0.4.0.</p>
+    </section>
+
+    <section class="section" id="install" aria-labelledby="install-title" tabindex="-1">
+      <div class="section-intro"><h2 id="install-title">Install v0.4.0</h2><p>Choose the Conda environment or the released Python wheel.</p></div>
+      <div class="install-grid">
+        <article class="install-card">
+          <h3>Conda-forge</h3>
+          <pre><code>conda create --name table-check --override-channels -c conda-forge/label/main table-contract-check=0.4.0
+conda activate table-check</code></pre>
+          <details>
+            <summary>If Conda cannot find the package</summary>
+            <p>The command uses the explicit <code>main</code> label. Package listings and the index a solver uses can update at different times. Check the index with the same channel and version.</p>
+            <pre><code>conda search --override-channels -c conda-forge/label/main table-contract-check=0.4.0</code></pre>
+            <p>The released wheel is an alternative when the index has no match. <a href="https://github.com/vxxqv/conda-publish-trace/blob/main/docs/table-contract-check-case.md#a-later-check-of-two-saved-indexes">See the recorded index comparison</a>.</p>
+          </details>
+        </article>
+        <article class="install-card">
+          <h3>Python 3.11+</h3>
+          <pre><code>python -m pip install https://github.com/vxxqv/table-contract-check/releases/download/v0.4.0/table_contract_check-0.4.0-py3-none-any.whl</code></pre>
+          <p>The wheel has no runtime dependencies.</p>
+          <div class="links">
+            <a href="https://github.com/vxxqv/table-contract-check/releases/tag/v0.4.0">Release files</a>
+            <a href="https://github.com/vxxqv/table-contract-check/releases/download/v0.4.0/SHA256SUMS.txt">SHA-256 checksums</a>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="replay" aria-labelledby="replay-title" tabindex="-1">
+      <div class="section-intro"><h2 id="replay-title">Run both checks locally</h2><p>Unzip the example files and run these commands in the extracted folder.</p></div>
+      <div class="actions"><a class="primary" href="table-contract-check-examples.zip" download>Download the example ZIP</a><a href="examples/baseline.csv" download>Baseline CSV</a></div>
+      <pre class="commands"><code>table-contract-check contract.toml baseline.csv rerun.csv --format json
+table-contract-check contract.toml baseline.csv drift.csv --format json</code></pre>
+      <p class="section-note">Exit <code>0</code> means pass, <code>1</code> means differences were found, and <code>2</code> means there is an input error.</p>
+      <details>
+        <summary>Start a contract for your own table</summary>
+        <p>Replace these key, numeric, and ignored columns with the ones you need. The starter contract uses zero tolerance. Set your intended tolerance before using the checker as a release gate.</p>
+        <pre><code>table-contract-check --init baseline.csv --key scenario --key replicate --numeric estimate --ignore run_id --output starter.toml</code></pre>
+        <p><a href="https://github.com/vxxqv/table-contract-check#require-matched-rows">Require a minimum number of shared keys</a> or <a href="https://github.com/vxxqv/table-contract-check/blob/main/docs/ci.md">use it in CI</a>.</p>
+      </details>
+    </section>
+  </main>
+
+  <footer><div class="wrap">Table Contract Check <a href="https://github.com/vxxqv/table-contract-check/blob/main/LICENSE">MIT License</a></div></footer>
+</body>
+</html>
