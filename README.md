@@ -4,6 +4,8 @@
 
 Check whether a rerun changed the results in a CSV or TSV. Pick the columns that identify a row and record the differences you will accept in a TOML file. The checker works with exports from Python, R, Julia, or a spreadsheet and requires only Python 3.11 or newer at runtime.
 
+[Open the browser quickstart](https://vxxqv.github.io/table-contract-check/) for the example files and the passing and failing reports.
+
 ## Install
 
 ```bash
@@ -101,3 +103,5 @@ Table Contract Check reads both UTF-8 input files into memory and works offline.
 Report reproducible cases with a tiny example. See the [contribution guide](CONTRIBUTING.md) and the [MIT license](LICENSE).
 
 For a versioned wheel, see the [latest GitHub release](https://github.com/vxxqv/table-contract-check/releases/latest).
+
+To build the quickstart locally, install the checksum-verified v0.4.0 wheel in a fresh Python environment. Run `python scripts/build_site.py --output build/pages` from the checkout and open `build/pages/index.html`. The build creates reports from the installed wheel. Use a new output directory on each build.
