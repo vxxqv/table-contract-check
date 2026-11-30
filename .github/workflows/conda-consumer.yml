@@ -47,12 +47,14 @@ jobs:
 
           file=table-contract-check-0.4.0-pyh5ded981_0.conda
           url="https://conda.anaconda.org/conda-forge/label/main/noarch/$file"
+          expected_sha=55f3f9dbad014d4a60608577f58743287a7152c40080c30a5d240ef7002c9368
           curl --fail --silent --show-error --location --max-time 60 --retry 2 \
             --proto '=https' --proto-redir '=https' --output "$RUNNER_TEMP/$file" "$url"
-          printf '%s  %s\n' '55f3f9dbad014d4a60608577f58743287a7152c40080c30a5d240ef7002c9368' \
+          printf '%s  %s\n' "$expected_sha" \
             "$RUNNER_TEMP/$file" | sha256sum --check --strict
           conda create --yes --name table-check --override-channels -c conda-forge python=3.14
           conda install --yes --name table-check --no-deps "$url"
+          printf '%s  %s\n' "$expected_sha" "$CONDA_PKGS_DIRS/$file" | sha256sum --check --strict
           printf '%s\n' 'The Linux main-label index timed out. Verified the checksum and installed the exact main-label archive directly.' >> "$GITHUB_STEP_SUMMARY"
       - name: Check installed package identity and replay the examples
         run: conda run --no-capture-output --name table-check python -I scripts/check_conda_consumer.py
