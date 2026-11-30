@@ -1,0 +1,41 @@
+from importlib.metadata import version
+from pathlib import Path
+import subprocess
+import sys
+
+
+CANDIDATES = {"pass": "examples/rerun.csv", "drift": "examples/drift.csv"}
+
+
+rule all:
+    input:
+        "build/snakemake-table/pass.ok"
+
+
+rule check_table:
+    input:
+        contract="examples/contract.toml",
+        baseline="examples/baseline.csv",
+        candidate=lambda wildcards: CANDIDATES[wildcards.case],
+    output:
+        touch("build/snakemake-table/{case}.ok")
+    log:
+        report="build/snakemake-table/{case}.json",
+        diagnostics="build/snakemake-table/{case}.stderr.txt",
+    wildcard_constraints:
+        case="pass|drift"
+    run:
+        if version("table-contract-check") != "0.4.0":
+            raise ValueError("Install Table Contract Check 0.4.0 in the Snakemake environment.")
+        Path(log.report).parent.mkdir(parents=True, exist_ok=True)
+        with open(log.report, "wb") as report, open(log.diagnostics, "wb") as diagnostics:
+            result = subprocess.run(
+                [sys.executable, "-I", "-m", "table_contract_check",
+                 input.contract, input.baseline, input.candidate, "--format", "json"],
+                stdout=report, stderr=diagnostics, check=False,
+            )
+        if result.returncode:
+            raise ValueError(
+                f"Table Contract Check exited {result.returncode}. "
+                f"See {log.report} and {log.diagnostics}."
+            )

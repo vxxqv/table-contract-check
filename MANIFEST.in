@@ -2,5 +2,6 @@ include CHANGELOG.md CONTRIBUTING.md SECURITY.md CODE_OF_CONDUCT.md CITATION.cff
 include scripts/build_site.py site/index.html site/style.css
 graft docs
 graft examples
+graft integrations/snakemake
 graft tests
 global-exclude *.py[cod]
