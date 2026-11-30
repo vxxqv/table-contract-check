@@ -1,0 +1,56 @@
+name: Build and publish the quickstart
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/pages.yml'
+      - 'site/**'
+      - 'examples/**'
+      - 'scripts/build_site.py'
+      - 'tests/test_site.py'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.14'
+      - name: Verify and install the released checker
+        shell: bash
+        run: |
+          wheel=table_contract_check-0.4.0-py3-none-any.whl
+          curl --fail --silent --show-error --location --retry 3 --proto '=https' --proto-redir '=https' \
+            --output "$RUNNER_TEMP/$wheel" \
+            "https://github.com/vxxqv/table-contract-check/releases/download/v0.4.0/$wheel"
+          printf '%s  %s\n' '6641588f6cb6377dc2a1e597ca50c6b4fdc93051dfd4c0ab73b9bd4cc6823901' \
+            "$RUNNER_TEMP/$wheel" | sha256sum --check --strict
+          python -m pip install --no-index --no-deps "$RUNNER_TEMP/$wheel"
+      - run: python -B -m unittest discover -s tests -p test_site.py -v
+      - run: python -B scripts/build_site.py
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        with:
+          path: build/pages
+
+  deploy:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+        id: publish
