@@ -16,3 +16,5 @@ Use absolute tolerance for differences near zero and relative tolerance for erro
 For a workflow that must produce shared result rows, set an explicit threshold using [`min_matched_rows`](../README.md#require-matched-rows). Place the option at the top level of the TOML contract. A failed minimum is a comparison difference, and the report keeps both the observed and required counts.
 
 `--format json` includes the overall status, the total difference count, and representative differences. `--limit 0` returns counts only. A malformed file exits with `2` and writes its diagnostic to standard error.
+
+Run the [Conda consumer workflow](../.github/workflows/conda-consumer.yml) to check the published 0.4.0 package from the explicit `main` label on Linux and Windows.
