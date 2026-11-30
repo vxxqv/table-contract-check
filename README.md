@@ -6,6 +6,8 @@ Check whether a rerun changed the results in a CSV or TSV. Pick the columns that
 
 [Open the browser quickstart](https://vxxqv.github.io/table-contract-check/) for the example files and the passing and failing reports.
 
+[![Two results from Table Contract Check 0.4.0. Reordered rows pass and a larger estimate change fails.](docs/comparison-preview.png)](https://vxxqv.github.io/table-contract-check/#demo)
+
 ## Install
 
 ```bash
