@@ -1,0 +1,37 @@
+name: Replay the Snakemake starter
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - '.github/workflows/snakemake-starter.yml'
+      - 'examples/*.csv'
+      - 'examples/contract.toml'
+      - 'integrations/snakemake/**'
+
+permissions:
+  contents: read
+
+jobs:
+  replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Install Snakemake and the verified Table Contract Check release
+        shell: bash
+        run: |
+          wheel=table_contract_check-0.4.0-py3-none-any.whl
+          curl --fail --silent --show-error --location --retry 3 --proto '=https' --proto-redir '=https' \
+            --output "$RUNNER_TEMP/$wheel" \
+            "https://github.com/vxxqv/table-contract-check/releases/download/v0.4.0/$wheel"
+          printf '%s  %s\n' '6641588f6cb6377dc2a1e597ca50c6b4fdc93051dfd4c0ab73b9bd4cc6823901' \
+            "$RUNNER_TEMP/$wheel" | sha256sum --check --strict
+          python -m pip install --disable-pip-version-check 'snakemake==9.27.2'
+          python -m pip install --no-index --no-deps "$RUNNER_TEMP/$wheel"
+      - run: python -B integrations/snakemake/smoke.py
