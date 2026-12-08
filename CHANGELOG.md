@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.1
+
+- Run table-contract-check --version to record the installed checker version in CI and reproduction notes.
+- Use the verified browser quickstart and the shipped Snakemake example to reproduce a table comparison.
+
 ## 0.4.0
 
 - Require a minimum number of distinct keys shared by both tables with `min_matched_rows`.
