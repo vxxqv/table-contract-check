@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.2
+
+- Validate quoted citation versions while staging release assets.
+
 ## 0.4.1
 
 - Run table-contract-check --version to record the installed checker version in CI and reproduction notes.
