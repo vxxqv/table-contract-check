@@ -25,7 +25,8 @@ def project_assets(distribution):
     project = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))["project"]
     version = project["version"]
     citation = (ROOT / "CITATION.cff").read_text(encoding="utf-8").splitlines()
-    if f"version: {version}" not in citation:
+    version_lines = (f'version: {version}', f'version: "{version}"', f"version: '{version}'")
+    if not any(line in citation for line in version_lines):
         raise ValueError("Project and citation versions differ")
     source_prefix = f"table_contract_check-{version}"
     return version, distribution / f"{source_prefix}-py3-none-any.whl", distribution / f"{source_prefix}.tar.gz"
