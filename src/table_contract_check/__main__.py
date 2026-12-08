@@ -3,6 +3,7 @@
 import argparse
 import csv
 from dataclasses import asdict
+from importlib.metadata import PackageNotFoundError, version
 import json
 from pathlib import Path
 import sys
@@ -58,6 +59,11 @@ def main(argv: list[str] | None = None) -> int:
     if argv and argv[0] == "--init":
         return _init_main(argv[1:], parser.prog)
 
+    try:
+        installed_version = version("table-contract-check")
+    except PackageNotFoundError:
+        installed_version = "development checkout"
+    parser.add_argument("--version", action="version", version=f"%(prog)s {installed_version}")
     parser.add_argument("contract", help="TOML file defining key columns, delimiter and numeric tolerances")
     parser.add_argument("baseline", help="reference result table")
     parser.add_argument("candidate", help="result table to check")
