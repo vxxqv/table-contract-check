@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0
+
+- Compare multiple exports with one baseline using `--batch`. Save JSON and JUnit reports with separate failures and input errors.
+- Validate numeric reference cells even if a candidate drops the row. Fix invalid baseline cells before comparing.
+- Keep the existing single-comparison command and JSON format.
+
 ## 0.4.2
 
 - Validate quoted citation versions while staging release assets.

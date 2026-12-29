@@ -11,6 +11,7 @@ import tomllib
 
 from . import InputError, compare_files, load_contract
 from ._init_contract import generate_contract
+from .batch_cli import batch_main
 
 
 def _init_main(argv: list[str], prog: str) -> int:
@@ -54,8 +55,10 @@ def main(argv: list[str] | None = None) -> int:
     argv = sys.argv[1:] if argv is None else argv
     parser = argparse.ArgumentParser(
         description="Compare keyed CSV or TSV result tables using a TOML contract.",
-        epilog="Generate a contract with --init BASELINE --key COLUMN. Run --init --help for details.",
+        epilog="Generate a contract with --init BASELINE --key COLUMN. See --init --help or --batch --help for multiple reruns.",
     )
+    if argv and argv[0] == "--batch":
+        return batch_main(argv[1:], parser.prog)
     if argv and argv[0] == "--init":
         return _init_main(argv[1:], parser.prog)
 

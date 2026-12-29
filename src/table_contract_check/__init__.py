@@ -156,12 +156,24 @@ def compare_files(baseline: str | Path, candidate: str | Path, contract: Contrac
     """Check schema, row identity and values. Keep at most `limit` differences in the report."""
     if limit < 0:
         raise InputError("limit must be nonnegative")
+    return _compare(_baseline(baseline, contract), candidate, contract, limit)
+
+
+def _baseline(baseline, contract):
     left_header, left = _read_table(Path(baseline), contract.keys, contract.delimiter)
-    right_header, right = _read_table(Path(candidate), contract.keys, contract.delimiter)
     unknown = (set(contract.ignore) | set(contract.numeric)) - set(left_header)
     if unknown:
         raise InputError(f"column(s) absent from baseline: {', '.join(sorted(unknown))}")
 
+    for key, row in left.items():
+        for name in contract.numeric:
+            _numeric(row[name], name, key, "baseline")
+    return left_header, left
+
+
+def _compare(reference, candidate, contract, limit):
+    left_header, left = reference
+    right_header, right = _read_table(Path(candidate), contract.keys, contract.delimiter)
     details = []
     difference_count = 0
 

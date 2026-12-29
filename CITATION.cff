@@ -2,14 +2,14 @@ cff-version: 1.2.0
 message: "If you use this software, please cite the version you ran."
 title: Table Contract Check
 type: software
-version: "0.4.2"
+version: "0.5.0"
 authors:
   - family-names: Patni
     given-names: Vivaan
 license: MIT
 repository-code: https://github.com/vxxqv/table-contract-check
 
-date-released: 2026-12-08
+date-released: 2026-12-30
 references:
   - type: software
     title: "table-contract-check"

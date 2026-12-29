@@ -81,6 +81,15 @@ def check_installed(wheel, version):
             raise ValueError("Header-only exports bypassed the minimum or omitted the required counts")
         table.write_text("id\tvalue\nA01\t2\n", encoding="utf-8")
         subprocess.run(command, cwd=root, check=True)
+        result = subprocess.run(
+            [python, "-I", "-m", "table_contract_check", "--batch", contract, table,
+             table, root / "missing.tsv", "--junit", "batch.xml"],
+            cwd=root, capture_output=True, text=True,
+        )
+        if result.returncode != 2 or json.loads(result.stdout)["counts"] != {"pass": 1, "fail": 0, "error": 1}:
+            raise ValueError(f"Expected one pass and one input error. {result.stderr}")
+        if not (root / "batch.xml").stat().st_size:
+            raise ValueError("Missing batch test cases")
         print(f"Installed v{version} verified a comparison below and at the matched-row threshold.")
 
 
