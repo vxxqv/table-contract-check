@@ -86,7 +86,10 @@ def _validate_role_conflicts(keys: Iterable[str], ignore: Iterable[str], numeric
 def load_contract(path: str | Path) -> Contract:
     """Read a TOML contract and reject undeclared options or conflicting rules."""
     with Path(path).open("rb") as source:
-        data = tomllib.load(source, parse_float=Decimal)
+        try:
+            data = tomllib.load(source, parse_float=Decimal)
+        except DecimalException as error:
+            raise InputError("contract number exceeds the supported decimal range") from error
 
     extra = data.keys() - {"keys", "ignore", "numeric", "delimiter", "min_matched_rows"}
     if extra:
