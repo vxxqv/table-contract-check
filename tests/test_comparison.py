@@ -24,6 +24,12 @@ class ComparisonTest(unittest.TestCase):
         policy = load_contract(self.write("contract.toml", contract))
         return compare_files(self.write("left.csv", left), self.write("right.csv", right), policy, **kwargs)
 
+    def test_direct_contract_requires_keys_and_distinct_roles(self):
+        with self.assertRaisesRegex(InputError, "at least one column"):
+            Contract(())
+        with self.assertRaisesRegex(InputError, "conflicting roles"):
+            Contract(("id",), ignore=("id",))
+
     def test_order_and_column_ignores(self):
         report = self.compare("id,text,stamp\na,x,old\nb,y,old\n",
                               "stamp,text,id\nnew,y,b\nnew,x,a\n",
