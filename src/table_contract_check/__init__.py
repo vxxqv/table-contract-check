@@ -29,6 +29,9 @@ class Contract:
     min_matched_rows: int = 0
 
     def __post_init__(self) -> None:
+        if not self.keys:
+            raise InputError("keys must identify at least one column")
+        _validate_role_conflicts(self.keys, self.ignore, self.numeric)
         if self.delimiter not in (",", "\t"):
             raise InputError(r'delimiter must be "," for CSV or "\t" for TSV')
         if type(self.min_matched_rows) is not int or self.min_matched_rows < 0:
@@ -92,8 +95,6 @@ def load_contract(path: str | Path) -> Contract:
     if extra:
         raise InputError(f"unknown contract option(s): {', '.join(sorted(extra))}")
     keys = _names(data.get("keys", []), "keys")
-    if not keys:
-        raise InputError("keys must identify at least one column")
     ignore = _names(data.get("ignore", []), "ignore")
     numeric = data.get("numeric", {})
     if not isinstance(numeric, dict):
@@ -105,7 +106,6 @@ def load_contract(path: str | Path) -> Contract:
         rules[name] = Tolerance(_nonnegative(values.get("atol", 0), f"{name}.atol"),
                                 _nonnegative(values.get("rtol", 0), f"{name}.rtol"))
 
-    _validate_role_conflicts(keys, ignore, rules)
     return Contract(
         keys, ignore, rules, delimiter=data.get("delimiter", ","),
         min_matched_rows=data.get("min_matched_rows", 0),
