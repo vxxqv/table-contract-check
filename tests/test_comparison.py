@@ -133,6 +133,11 @@ class ComparisonTest(unittest.TestCase):
         contract = load_contract(self.write("contract.toml", 'keys = ["id"]\n'))
         self.assertTrue(compare_files(path, self.write("plain.csv", text), contract).passed)
 
+    def test_unrepresentable_tolerance_is_an_input_error(self):
+        policy = self.write("contract.toml", 'keys = ["id"]\n[numeric.score]\natol = 1e9999999999999999999\n')
+        with self.assertRaisesRegex(InputError, "decimal range"):
+            load_contract(policy)
+
     def test_tsv_keys_quoted_tabs_and_numeric_tolerance(self):
         policy = self.write("contract.toml", 'keys = ["id"]\ndelimiter = "\\t"\n[numeric.score]\natol = 0.003\n')
         contract = load_contract(policy)
